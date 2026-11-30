@@ -1,6 +1,7 @@
 # Configuration
 
-Minio is configured through the upstream [Minio Operator and Tenant charts](https://github.com/minio/operator/tree/master/helm) as well as a UDS configuration chart that supports the following:
+MinIO uses the upstream [operator chart](https://github.com/minio/operator/tree/master/helm/operator),
+a small [package-owned Tenant chart](../charts/tenant/README.md), and a UDS configuration chart.
 
 ## Table of Contents
 
@@ -8,6 +9,7 @@ Minio is configured through the upstream [Minio Operator and Tenant charts](http
 - [Networking](#networking)
 - [Storage Pools](#storage-pools)
 - [Exposing MinIO storage pool parameters for deploy-time overrides](#exposing-minio-storage-pool-parameters-for-deploy-time-overrides)
+- [Container Resources](#container-resources)
 - [Resource Provisioning](#resource-provisioning)
 - [Cross-Namespace Password](#cross-namespace-password)
 - [SSO](#sso)
@@ -112,6 +114,66 @@ variables = {
 ```
 
 For more details on storage pool requirements see the [Minio documentation](https://min.io/docs/minio/kubernetes/upstream/reference/operator-crd.html#pool).
+
+## Container Resources
+
+Configure all MinIO containers when namespace quotas require CPU and memory requests.
+Pool resources apply only to the main MinIO container. `tenant.sideCars.resources` applies to
+both the operator's built-in `sidecar` and its `validate-arguments` init container.
+`job.resources` applies to every application setup Job created by `uds-minio-config`.
+
+For a Next bundle, put these settings in the package values file:
+
+```yaml
+minio-tenant:
+  tenant:
+    sideCars:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 200Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+    # Lists replace the defaults; include the complete desired pool configuration.
+    pools:
+      - name: pool-0
+        servers: 1
+        volumesPerServer: 4
+        size: 1Gi
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: "1"
+            memory: 1Gi
+uds-minio-config:
+  job:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 200Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+```
+
+For Classic bundle chart overrides, use `tenant.sideCars.resources` on `minio-tenant` and
+`job.resources` on `uds-minio-config` in the `minio-operator` component.
+These are example sizes, not workload sizing recommendations. Defaults remain empty for
+backward compatibility; choose resources that fit the workload and aggregate namespace quota.
+Custom init containers, additional sidecars, and injected service-mesh containers need their own
+resource configuration. A LimitRange is not necessary for these MinIO containers once their
+required requests and limits are explicit, but other workloads may still need defaults.
+
+The [package-owned Tenant chart](../charts/tenant/README.md) renders native Tenant API fields,
+including `sideCars`, directly. It is not a vendored upstream chart and needs no source download,
+patch, or preparation task. Existing image, pool sizing, certificate, and Secret override paths
+remain supported. Its local chart version is independent of the upstream operator version;
+application image pins remain in package/flavor values under the existing update workflow.
+External tenant packages such as `minio-operator-cr` must configure their own Tenant and setup
+Job resources; updating the operator package alone does not change those tenants.
 
 ## Resource Provisioning
 

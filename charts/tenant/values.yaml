@@ -1,0 +1,47 @@
+# Copyright 2026 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
+
+# Tenant API fields pass through to spec, except the compatibility aliases described in README.md.
+# Application images belong in package/flavor values, not this chart's version or defaults.
+tenant:
+  name: uds-minio
+  image: {}
+  configSecret:
+    name: uds-minio
+    existingSecret: true
+  pools:
+    - name: pool-0
+      servers: 1
+      volumesPerServer: 4
+      size: 1Gi
+  mountPath: /export
+  subPath: /data
+  poolsMetadata:
+    annotations: {}
+    labels: {}
+  metrics:
+    enabled: false
+    port: 9000
+    protocol: http
+  certificate:
+    requestAutoCert: false
+  features:
+    bucketDNS: false
+    enableSFTP: false
+  podManagementPolicy: Parallel
+  prometheusOperator: false
+  sideCars: {}
+
+ingress:
+  api:
+    enabled: false
+    host: minio.local
+    path: /
+    pathType: Prefix
+  console:
+    enabled: false
+    host: minio-console.local
+    path: /
+    pathType: Prefix
+
+extraResources: []

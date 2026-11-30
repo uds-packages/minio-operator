@@ -4,6 +4,7 @@ yaml-files:
 
 ignore:
   - 'chart/templates**'
+  - 'charts/tenant/templates/**'
 
 rules:
   anchors: enable

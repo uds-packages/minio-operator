@@ -1,5 +1,30 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "resourceRequirements": {
+      "properties": {
+        "limits": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "type": "object"
+        },
+        "requests": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    }
+  },
   "properties": {
     "minio-operator": {
       "properties": {
@@ -101,9 +126,7 @@
               },
               "type": "object"
             },
-            "runtimeClassName": {
-              "type": "string"
-            },
+            "runtimeClassName": {},
             "serviceAccountAnnotations": {
               "type": "array"
             },
@@ -127,66 +150,41 @@
     },
     "minio-tenant": {
       "properties": {
+        "extraResources": {
+          "type": "array"
+        },
         "ingress": {
           "properties": {
             "api": {
               "properties": {
-                "annotations": {
-                  "properties": {},
-                  "type": "object"
-                },
                 "enabled": {
                   "type": "boolean"
                 },
                 "host": {
                   "type": "string"
                 },
-                "ingressClassName": {
-                  "type": "string"
-                },
-                "labels": {
-                  "properties": {},
-                  "type": "object"
-                },
                 "path": {
                   "type": "string"
                 },
                 "pathType": {
                   "type": "string"
-                },
-                "tls": {
-                  "type": "array"
                 }
               },
               "type": "object"
             },
             "console": {
               "properties": {
-                "annotations": {
-                  "properties": {},
-                  "type": "object"
-                },
                 "enabled": {
                   "type": "boolean"
                 },
                 "host": {
                   "type": "string"
                 },
-                "ingressClassName": {
-                  "type": "string"
-                },
-                "labels": {
-                  "properties": {},
-                  "type": "object"
-                },
                 "path": {
                   "type": "string"
                 },
                 "pathType": {
                   "type": "string"
-                },
-                "tls": {
-                  "type": "array"
                 }
               },
               "type": "object"
@@ -196,27 +194,8 @@
         },
         "tenant": {
           "properties": {
-            "additionalVolumeMounts": {
-              "type": "array"
-            },
-            "additionalVolumes": {
-              "type": "array"
-            },
-            "buckets": {
-              "type": "array"
-            },
             "certificate": {
               "properties": {
-                "certConfig": {
-                  "properties": {},
-                  "type": "object"
-                },
-                "externalCaCertSecret": {
-                  "type": "array"
-                },
-                "externalCertSecret": {
-                  "type": "array"
-                },
                 "requestAutoCert": {
                   "type": "boolean"
                 }
@@ -225,18 +204,14 @@
             },
             "configSecret": {
               "properties": {
-                "accessKey": {
-                  "type": "string"
-                },
+                "accessKey": {},
                 "existingSecret": {
                   "type": "boolean"
                 },
                 "name": {
                   "type": "string"
                 },
-                "secretKey": {
-                  "type": "string"
-                }
+                "secretKey": {}
               },
               "type": "object"
             },
@@ -248,41 +223,15 @@
               },
               "type": "object"
             },
-            "env": {
-              "type": "array"
-            },
-            "exposeServices": {
-              "properties": {},
-              "type": "object"
-            },
             "features": {
               "properties": {
                 "bucketDNS": {
                   "type": "boolean"
                 },
-                "domains": {
-                  "properties": {},
-                  "type": "object"
-                },
                 "enableSFTP": {
                   "type": "boolean"
                 }
               },
-              "type": "object"
-            },
-            "initContainers": {
-              "type": "array"
-            },
-            "lifecycle": {
-              "properties": {},
-              "type": "object"
-            },
-            "liveness": {
-              "properties": {},
-              "type": "object"
-            },
-            "logging": {
-              "properties": {},
               "type": "object"
             },
             "metrics": {
@@ -341,36 +290,15 @@
               },
               "type": "object"
             },
-            "priorityClassName": {
-              "type": "string"
-            },
             "prometheusOperator": {
               "type": "boolean"
             },
-            "readiness": {
-              "properties": {},
-              "type": "object"
-            },
-            "scheduler": {
-              "properties": {},
-              "type": "object"
-            },
-            "serviceAccountName": {
-              "type": "string"
-            },
-            "serviceMetadata": {
-              "properties": {},
-              "type": "object"
-            },
-            "startup": {
+            "sideCars": {
               "properties": {},
               "type": "object"
             },
             "subPath": {
               "type": "string"
-            },
-            "users": {
-              "type": "array"
             }
           },
           "type": "object"
@@ -397,21 +325,28 @@
           },
           "type": "object"
         },
-        "domain": {
-          "type": "string"
-        },
+        "domain": {},
         "identityOpenidClientSecret": {
           "type": "string"
         },
-        "identityOpenidConfigUrl": {
-          "type": "string"
+        "identityOpenidConfigUrl": {},
+        "job": {
+          "properties": {
+            "resources": {
+              "$ref": "#/definitions/resourceRequirements",
+              "properties": {},
+              "type": "object"
+            }
+          },
+          "type": "object"
         },
         "name": {
           "type": "string"
         },
-        "rootPassword": {
-          "type": "string"
+        "operatorAdditionalNetworkAllow": {
+          "type": "array"
         },
+        "rootPassword": {},
         "rootUser": {
           "type": "string"
         },
