@@ -42,9 +42,8 @@ components:
               - .minio-operator.operator.securityContext
               - .minio-operator.operator.containerSecurityContext
       - name: minio-tenant
-        version: v7.1.1
-        url: https://github.com/minio/operator.git
-        gitPath: helm/tenant/
+        version: 0.1.0
+        localPath: ../charts/tenant
         namespace: minio
         valuesFiles:
           - ../values/tenant-values.yaml

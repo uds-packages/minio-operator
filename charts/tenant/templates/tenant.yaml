@@ -1,0 +1,24 @@
+# Copyright 2026 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
+
+apiVersion: minio.min.io/v2
+kind: Tenant
+metadata:
+  name: {{ .Values.tenant.name | quote }}
+  labels:
+    app: minio
+  {{- with .Values.tenant.metrics }}
+  {{- if .enabled }}
+  annotations:
+    prometheus.io/path: /minio/v2/metrics/cluster
+    prometheus.io/port: {{ .port | default 9000 | quote }}
+    prometheus.io/scrape: "true"
+    prometheus.io/scheme: {{ .protocol | default "http" | quote }}
+  {{- end }}
+  {{- end }}
+{{- with .Values.tenant.scheduler }}
+scheduler:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+spec:
+  {{- include "uds.tenant.spec" . | nindent 2 }}
