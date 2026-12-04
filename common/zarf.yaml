@@ -27,7 +27,8 @@ components:
               - .uds-minio-config.mcShell
       - name: minio-operator
         version: v7.1.1
-        url: https://github.com/minio/operator.git
+        # This revision adds operator.installCRDs. Keep the CRD URLs in zarf.yaml on the same revision.
+        url: https://github.com/minio/operator.git@31d4e87506100a612227cc03df5368fabd6022e6
         gitPath: helm/operator
         namespace: minio-operator
         valuesFiles:
@@ -41,6 +42,7 @@ components:
               - .minio-operator.operator.imagePullSecrets
               - .minio-operator.operator.securityContext
               - .minio-operator.operator.containerSecurityContext
+              - .minio-operator.operator.installCRDs
       - name: minio-tenant
         version: v7.1.1
         url: https://github.com/minio/operator.git
