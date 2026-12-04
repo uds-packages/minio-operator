@@ -25,6 +25,48 @@ values:
   schema: zarf-values.schema.json
 
 components:
+  - name: crds
+    required: true
+    manifests:
+      - name: crds
+        namespace: default
+        files:
+          - https://raw.githubusercontent.com/minio/operator/31d4e87506100a612227cc03df5368fabd6022e6/resources/base/crds/minio.min.io_tenants.yaml
+          - https://raw.githubusercontent.com/minio/operator/31d4e87506100a612227cc03df5368fabd6022e6/resources/base/crds/sts.min.io_policybindings.yaml
+        serverSideApply: "false"
+    actions:
+      onDeploy:
+        before:
+          - description: Transfer existing MinIO CRDs to the Zarf manifest release
+            cmd: |
+              # Zarf names this release zarf-<SHA1 of raw-minio-operator-crds-crds>.
+              crd_release=zarf-0d92bd6839f64274bd6003d64056855d86723b3a
+              for crd in tenants.minio.min.io policybindings.sts.min.io; do
+                state="$(./zarf tools kubectl get crd "$crd" --ignore-not-found \
+                  -o jsonpath='{.metadata.annotations.meta\.helm\.sh/release-name}/{.metadata.annotations.meta\.helm\.sh/release-namespace}{" "}{.metadata.resourceVersion}')" || exit 1
+                if [ "${state%% *}" = minio-operator/minio-operator ]; then
+                  # Keep the old operator release from pruning the CRD during its upgrade.
+                  ./zarf tools kubectl annotate crd "$crd" --overwrite --resource-version="${state#* }" \
+                    helm.sh/resource-policy=keep \
+                    meta.helm.sh/release-name="$crd_release" \
+                    meta.helm.sh/release-namespace=default || exit 1
+                fi
+              done
+        after:
+          - description: Wait for MinIO CRDs to be established
+            maxTotalSeconds: 150
+            cmd: |
+              ./zarf tools kubectl wait --for=condition=Established --timeout=120s \
+                crd/tenants.minio.min.io \
+                crd/policybindings.sts.min.io
+          - description: Verify the MinIO APIs are served before installing charts
+            maxTotalSeconds: 120
+            maxRetries: 30
+            cmd: |
+              set -e
+              ./zarf tools kubectl get --raw /apis/minio.min.io/v2/tenants >/dev/null
+              ./zarf tools kubectl get --raw /apis/sts.min.io/v1beta1/policybindings >/dev/null
+
   - name: minio-operator
     required: true
     import:
