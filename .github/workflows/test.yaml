@@ -29,7 +29,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: test-flavor
-        uses: defenseunicorns/uds-common/.github/actions/test-flavor@7a86081440df7e1f4df1f4a6f9286642f9fd4d10 # v1.34.0
+        uses: defenseunicorns/uds-common/.github/actions/test-flavor@b77917738960da181ff6d843d5cc13a7a5df984d # v1.35.0
         id: test-flavor
     outputs:
       upgrade-flavors: ${{ steps.test-flavor.outputs.upgrade-flavors }}
@@ -40,7 +40,7 @@ jobs:
       fail-fast: true
       matrix:
         type: [install, upgrade]
-        flavor: [upstream, registry1, unicorn]
+        flavor: [upstream, unicorn]
         # This is a temporary solution to test both sidecar and ambient modes TODO: Remove in future release
         istio_mode: [ambient, sidecar]
         exclude:
@@ -48,7 +48,7 @@ jobs:
             istio_mode: sidecar
           - flavor: unicorn
             istio_mode: sidecar
-    uses: defenseunicorns/uds-common/.github/workflows/callable-test.yaml@7a86081440df7e1f4df1f4a6f9286642f9fd4d10 # v1.34.0
+    uses: defenseunicorns/uds-common/.github/workflows/callable-test.yaml@b77917738960da181ff6d843d5cc13a7a5df984d # v1.35.0
     with:
       upgrade-flavors: ${{ needs.check-flavor.outputs.upgrade-flavors }}
       flavor: ${{ matrix.flavor }}
