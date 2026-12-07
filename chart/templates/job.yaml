@@ -16,6 +16,9 @@ spec:
       containers:
       - name: minio-setup
         image: {{ $.Values.mcImage }}
+        {{- with $.Values.job.resources }}
+        resources: {{- toYaml . | nindent 10 }}
+        {{- end }}
         command: [{{ $.Values.mcShell | quote }}, "-c"]
         args:
           - |

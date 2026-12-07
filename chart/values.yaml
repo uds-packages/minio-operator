@@ -36,6 +36,10 @@ apps: []
   #     secretIDKey:
   #     secretPasswordKey:
 
+# Resource requests and limits shared by all application setup Jobs.
+job:
+  resources: {}
+
 mcImage: ""
 mcShell: ""
 ambient: true
