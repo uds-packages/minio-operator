@@ -40,7 +40,7 @@ jobs:
       fail-fast: true
       matrix:
         type: [install, upgrade]
-        flavor: [upstream, registry1, unicorn]
+        flavor: [upstream, unicorn]
         # This is a temporary solution to test both sidecar and ambient modes TODO: Remove in future release
         istio_mode: [ambient, sidecar]
         exclude:

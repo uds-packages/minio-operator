@@ -27,7 +27,6 @@ Packages are signed from the following versions onwards:
 | Flavor | First Signed Version |
 | --- | --- |
 | `upstream` | `7.1.1-uds.29` |
-| `registry1` | `7.1.1-uds.30` |
 | `unicorn` | `7.1.1-uds.28` |
 
 To verify a package, follow the below example:

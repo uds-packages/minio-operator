@@ -1,10 +1,9 @@
-# Copyright 2024 Defense Unicorns
+# Copyright 2024-2026 Defense Unicorns
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
 name: Retag Minio Images
       # Scans Chainguard sboms for wolfi apk version for latest image tag
-      # This is done with chainguard and registry1 (chainguard) images
-      # Checks latest tag for ghcr.io/uds-packages/minio-operator/container/[registry1]/chainguard/minio[client]
+      # Checks latest tag for ghcr.io/uds-packages/minio-operator/container/chainguard/minio[client]
       # CHAINGUARD_APK_TAG == uds_package_image_tag + same digest → no change
       # CHAINGUARD_APK_TAG == uds_package_image_tag + different digest → repush with same tag (Chainguard rebuilt image)
       # CHAINGUARD_APK_TAG != uds_package_image_tag → copy chainguard:latest/retag and push
@@ -28,12 +27,6 @@ jobs:
           - source: cgr.dev/chainguard/minio:latest
             destination: ghcr.io/uds-packages/minio-operator/container/chainguard/minio
             sbom_package: minio
-          - source: registry1.dso.mil/chainguard/cgr.dev/chainguard/minio-client:latest
-            destination: ghcr.io/uds-packages/minio-operator/container/registry1/chainguard/minio-client
-            sbom_package: mc
-          - source: registry1.dso.mil/chainguard/cgr.dev/chainguard/minio:latest
-            destination: ghcr.io/uds-packages/minio-operator/container/registry1/chainguard/minio
-            sbom_package: minio
 
     steps:
       - name: Checkout repository
@@ -48,8 +41,6 @@ jobs:
       - name: Environment setup
         run: |
             uds run actions:setup-environment \
-            --set REGISTRY1_USERNAME="${{ secrets.IRON_BANK_ROBOT_USERNAME }}" \
-            --set REGISTRY1_PASSWORD="${{ secrets.IRON_BANK_ROBOT_PASSWORD }}" \
             --set GH_TOKEN="${{ secrets.GITHUB_TOKEN }}" \
         shell: bash
 

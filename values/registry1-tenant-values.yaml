@@ -1,9 +1,0 @@
-# Copyright 2024 Defense Unicorns
-# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
-
-tenant:
-  image:
-    repository: ghcr.io/uds-packages/minio-operator/container/registry1/chainguard/minio
-    # renovate: datasource=docker depName=ghcr.io/uds-packages/minio-operator/container/registry1/chainguard/minio versioning=semver
-    tag: 0.20261123.001037-r1
-    pullPolicy: IfNotPresent
